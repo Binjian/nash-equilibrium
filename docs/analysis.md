@@ -15,6 +15,8 @@ All examples below are synthetic. Each model answers a separate question. The no
 | Can firms sustain high pay over time? | [05 · Repetition and learning](../notebooks/05_repeated_learning.ipynb) | Incentives under punishment and best responses to learned policies |
 | What does a higher wage buy when trade is closed? | [06 · Trade isolation](../notebooks/06_trade_isolation.ipynb) | Domestic Nash equilibria, household expenses and the cost of the same basket in two illustrative economies |
 | Do firms reach those offers over time? | [07 · Trade isolation over time](../notebooks/07_trade_isolation_dynamics.ipynb) | Simultaneous best responses, changing cash balances and the effect of retaining profits |
+| Does free trade give a unique global equilibrium? | [08 · Free trade](../notebooks/08_free_trade.ipynb) | A four-firm market, international purchases and the conditions for a unique pure equilibrium |
+| Do wages and prices converge after trade opens? | [09 · Free trade over time](../notebooks/09_free_trade_dynamics.ipynb) | Convergence and cycles across all 625 starting profiles as households and firms carry cash forward |
 
 ## 1. The circular flow of income
 

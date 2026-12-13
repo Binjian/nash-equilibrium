@@ -59,6 +59,58 @@ class Period:
     dividends: Payoff  # paid by each firm after sales
     closing: Balances
 
+    @property
+    def revenue(self) -> float:
+        """Money received by both local firms from all customers."""
+        return sum(self.payroll) + sum(self.profits)
+
+    @property
+    def net_exports(self) -> float:
+        """Value of goods sold abroad less household purchases from abroad."""
+        return self.revenue - sum(self.spending)
+
+
+@dataclass(frozen=True)
+class Production:
+    """Local activity shared by the closed and open goods markets."""
+
+    employment: tuple[int, int]
+    payroll: Payoff
+    output: Payoff
+    prices: Payoff
+
+    def orders(self, opening: Balances, spend: Payoff) -> Payoff:
+        a, b = opening.households
+        return spend[0] * (a + self.payroll[0]), spend[1] * (b + self.payroll[1])
+
+    def settle(
+        self, opening: Balances, sales: Payoff, spending: Payoff, payout: float
+    ) -> Period:
+        """Split dividends locally, even when customers can shop abroad."""
+        payroll = self.payroll
+        cash = [x + w for x, w in zip(opening.households, payroll)]
+        receipts = [p * q for p, q in zip(self.prices, sales)]
+        profits = receipts[0] - payroll[0], receipts[1] - payroll[1]
+        dividends = (payout * max(profits[0], 0), payout * max(profits[1], 0))
+        each = sum(dividends) / 2
+        closing = Balances(
+            households=(cash[0] - spending[0] + each, cash[1] - spending[1] + each),
+            firms=(
+                opening.firms[0] + profits[0] - dividends[0],
+                opening.firms[1] + profits[1] - dividends[1],
+            ),
+        )
+        return Period(
+            self.employment,
+            payroll,
+            self.output,
+            sales,
+            spending,
+            profits,
+            dividends,
+            closing,
+        )
+
 
 def _sell(prices: Payoff, output: Payoff, budget: float) -> Payoff:
     if prices[0] == prices[1]:
@@ -94,8 +146,8 @@ class Economy:
         ):
             raise ValueError("Provide two spending rates and one payout rate in [0, 1]")
 
-    def step(self, opening: Balances, a: Offer, b: Offer) -> Period:
-        """Hire, pay, purchase, settle profits, then distribute dividends."""
+    def plan(self, a: Offer, b: Offer) -> Production:
+        """Determine local employment, payroll and supply before buyers shop."""
 
         def hires(offer: Offer) -> int:
             return min(offer.jobs, sum(offer.wage >= w for w in self.reservations))
@@ -103,25 +155,18 @@ class Economy:
         n = hires(a), hires(b)
         payroll = a.wage * n[0], b.wage * n[1]
         output = self.productivity * n[0], self.productivity * n[1]
-        cash = [x + w for x, w in zip(opening.households, payroll)]
-        orders = [s * x for s, x in zip(self.spend, cash)]
-        prices = a.price, b.price
-        sales = _sell(prices, output, sum(orders))
-        receipts = [p * q for p, q in zip(prices, sales)]
-        # Both households obtain the same product mix per unit of budget.
-        fill = min(1.0, sum(receipts) / sum(orders)) if sum(orders) else 0.0
-        spending = orders[0] * fill, orders[1] * fill
-        profits = receipts[0] - payroll[0], receipts[1] - payroll[1]
-        dividends = (self.payout * max(profits[0], 0), self.payout * max(profits[1], 0))
-        each = sum(dividends) / 2
-        closing = Balances(
-            households=(cash[0] - spending[0] + each, cash[1] - spending[1] + each),
-            firms=(
-                opening.firms[0] + profits[0] - dividends[0],
-                opening.firms[1] + profits[1] - dividends[1],
-            ),
+        return Production(n, payroll, output, (a.price, b.price))
+
+    def step(self, opening: Balances, a: Offer, b: Offer) -> Period:
+        """Hire, pay, purchase, settle profits, then distribute dividends."""
+        plan = self.plan(a, b)
+        orders = plan.orders(opening, self.spend)
+        sales = _sell(plan.prices, plan.output, sum(orders))
+        receipts = sum(p * q for p, q in zip(plan.prices, sales))
+        fill = min(1.0, receipts / sum(orders)) if sum(orders) else 0.0
+        return plan.settle(
+            opening, sales, (orders[0] * fill, orders[1] * fill), self.payout
         )
-        return Period(n, payroll, output, sales, spending, profits, dividends, closing)
 
     def stage_game(self, opening: Balances, offers: list[Offer]) -> Game:
         """Current profits for every pair of offers at the same opening balances."""
