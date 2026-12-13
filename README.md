@@ -2,7 +2,7 @@
 
 How much of their own output can workers afford, and which prices would firms keep if they were free to change them? This Python project uses small, inspectable games to explore both questions. The numbers are illustrative and require no data downloads.
 
-**Start with [the analysis](docs/analysis.md)** or open [the two-firm economy](notebooks/04_worker_consumer_economy.ipynb) to see the same households earn wages, spend cash and receive dividends. All five notebooks include saved outputs.
+**Start with [the analysis](docs/analysis.md)** or open [the two-firm economy](notebooks/04_worker_consumer_economy.ipynb) to see the same households earn wages, spend cash and receive dividends. All seven notebooks include saved outputs.
 
 ## Run with uv
 
@@ -25,6 +25,8 @@ Open the `notebooks` directory in JupyterLab and choose the project’s Python k
 | [03 · Wage and price setting](notebooks/03_wage_and_price_setting.ipynb) | Solve for real wages and employment, including infeasible cases. | [labor.py](src/economic_nash/labor.py) |
 | [04 · Worker-consumer economy](notebooks/04_worker_consumer_economy.ipynb) | Choose pay, prices and jobs jointly, then follow household cash across periods. | [economy.py](src/economic_nash/economy.py) |
 | [05 · Repeated learning](notebooks/05_repeated_learning.ipynb) | Derive a cooperation threshold and test two independent Q-learners against best responses. | [learning.py](src/economic_nash/learning.py) |
+| [06 · Trade isolation](notebooks/06_trade_isolation.ipynb) | Compare Nash wages, prices, household expenses and purchasing power in illustrative European and Chinese economies. | [economy.py](src/economic_nash/economy.py) |
+| [07 · Trade isolation over time](notebooks/07_trade_isolation_dynamics.ipynb) | Test whether the two economies reach their Nash offers as firms adjust, households carry cash forward and dividend payouts change. | [dynamics.py](src/economic_nash/dynamics.py) |
 
 ### Use the models directly
 
@@ -48,4 +50,4 @@ uv run --locked python scripts/run_notebooks.py
 
 The [runner](scripts/run_notebooks.py) starts each notebook in a fresh process using an in-process IPython kernel, executes its cells in order, and rewrites the outputs on success. To refresh just one, append its path to the command. The [tests](tests/) check accounting identities, best-response gains, schedule boundaries, conservation of cash and reproducibility.
 
-The household experiment solves a one-period game and simulates fixed offers across periods. The learning experiment uses the separate salary matrix. Neither estimates observed consumer prices or solves a fully dynamic general-equilibrium model.
+The household experiments cover fixed offers and firms that adjust to last period's rival offers. The learning experiment uses the separate salary matrix. All examples are illustrative. Firms in notebook 07 maximize current profit, so the simulation leaves forward-looking equilibrium open.

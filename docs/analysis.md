@@ -13,6 +13,8 @@ All examples below are synthetic. Each model answers a separate question. The no
 | Which wages and employment rates are mutually consistent? | [03 · Wage and price setting](../notebooks/03_wage_and_price_setting.ipynb) | An intersection of two aggregate schedules |
 | What if payroll funds the customers’ purchases? | [04 · Worker-consumer economy](../notebooks/04_worker_consumer_economy.ipynb) | A current-period game with income-dependent demand, plus a cash-flow experiment |
 | Can firms sustain high pay over time? | [05 · Repetition and learning](../notebooks/05_repeated_learning.ipynb) | Incentives under punishment and best responses to learned policies |
+| What does a higher wage buy when trade is closed? | [06 · Trade isolation](../notebooks/06_trade_isolation.ipynb) | Domestic Nash equilibria, household expenses and the cost of the same basket in two illustrative economies |
+| Do firms reach those offers over time? | [07 · Trade isolation over time](../notebooks/07_trade_isolation_dynamics.ipynb) | Simultaneous best responses, changing cash balances and the effect of retaining profits |
 
 ## 1. The circular flow of income
 
