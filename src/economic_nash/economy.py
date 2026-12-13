@@ -58,6 +58,7 @@ class Period:
     profits: Payoff
     dividends: Payoff  # paid by each firm after sales
     closing: Balances
+    tariff_revenue: float = 0.0  # returned to local households after shopping
 
     @property
     def revenue(self) -> float:
@@ -66,8 +67,8 @@ class Period:
 
     @property
     def net_exports(self) -> float:
-        """Value of goods sold abroad less household purchases from abroad."""
-        return self.revenue - sum(self.spending)
+        """Exports less imports at producer prices, excluding local duties."""
+        return self.revenue - (sum(self.spending) - self.tariff_revenue)
 
 
 @dataclass(frozen=True)
@@ -84,15 +85,21 @@ class Production:
         return spend[0] * (a + self.payroll[0]), spend[1] * (b + self.payroll[1])
 
     def settle(
-        self, opening: Balances, sales: Payoff, spending: Payoff, payout: float
+        self,
+        opening: Balances,
+        sales: Payoff,
+        spending: Payoff,
+        payout: float,
+        *,
+        tariff_revenue: float = 0.0,
     ) -> Period:
-        """Split dividends locally, even when customers can shop abroad."""
+        """Split dividends and tariff receipts locally after shopping."""
         payroll = self.payroll
         cash = [x + w for x, w in zip(opening.households, payroll)]
         receipts = [p * q for p, q in zip(self.prices, sales)]
         profits = receipts[0] - payroll[0], receipts[1] - payroll[1]
         dividends = (payout * max(profits[0], 0), payout * max(profits[1], 0))
-        each = sum(dividends) / 2
+        each = (sum(dividends) + tariff_revenue) / 2
         closing = Balances(
             households=(cash[0] - spending[0] + each, cash[1] - spending[1] + each),
             firms=(
@@ -109,6 +116,7 @@ class Production:
             profits,
             dividends,
             closing,
+            tariff_revenue,
         )
 
 

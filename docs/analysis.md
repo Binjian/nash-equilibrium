@@ -17,6 +17,7 @@ All examples below are synthetic. Each model answers a separate question. The no
 | Do firms reach those offers over time? | [07 · Trade isolation over time](../notebooks/07_trade_isolation_dynamics.ipynb) | Simultaneous best responses, changing cash balances and the effect of retaining profits |
 | Does free trade give a unique global equilibrium? | [08 · Free trade](../notebooks/08_free_trade.ipynb) | A four-firm market, international purchases and the conditions for a unique pure equilibrium |
 | Do wages and prices converge after trade opens? | [09 · Free trade over time](../notebooks/09_free_trade_dynamics.ipynb) | Convergence and cycles across all 625 starting profiles as households and firms carry cash forward |
+| What happens if Europe restricts imports halfway through free trade? | [10 · From free trade to a tariff war](../notebooks/10_trade_war.ipynb) | How tariffs, quotas and retaliation affect jobs, consumption, trade flows and firm equilibria |
 
 ## 1. The circular flow of income
 
